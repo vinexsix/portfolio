@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marcos Vinicius — Editor de vídeos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+  :root { --fundo:#0b0b0b; --texto:#f2f2f0; --apagado:#8a8a86; --linha:#222; --destaque:#ff5a1f; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { background:var(--fundo); }
+  body { color:var(--texto); font:16px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing:antialiased; padding-bottom:88px; }
+  main { max-width:920px; margin:0 auto; padding:0 16px; }
+
+  /* topo */
+  header { padding:48px 0 40px; text-align:center; }
+  .foto { display:block; width:200px; aspect-ratio:1; object-fit:cover; border-radius:24px; margin:0 auto 20px; }
+  h1, h2 { font-family:"Playfair Display", Georgia, serif; font-weight:600; }
+  h1 { font-size:clamp(36px, 9vw, 60px); letter-spacing:-.01em; line-height:1.1; }
+  header p { margin-top:8px; font-size:20px; }
+
+  /* secoes */
+  section { border-top:1px solid var(--linha); padding:20px 0 48px; }
+  h2 { font-size:clamp(34px, 8vw, 54px); font-style:italic; font-weight:500; line-height:1.15; text-align:center; margin:20px 0 28px; }
+  h2::after { content:""; display:block; width:48px; height:4px; border-radius:2px; background:var(--destaque); margin:14px auto 0; }
+
+  /* videos */
+  .grade { display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; }
+  @media (min-width:720px) { .grade { grid-template-columns:repeat(3, 1fr); gap:16px; } }
+  .peca { position:relative; cursor:pointer; }
+  video { display:block; width:100%; aspect-ratio:9/16; object-fit:cover; border-radius:10px; background:#161616; }
+  video.longo { aspect-ratio:16/9; }
+  .marca { position:absolute; top:10px; left:10px; z-index:1; max-width:calc(100% - 20px); padding:4px 10px; border-radius:999px; background:rgba(0,0,0,.65); font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; pointer-events:none; }
+  .peca::after { content:""; position:absolute; left:12px; bottom:12px; width:34px; height:34px; border-radius:50%; pointer-events:none; background:rgba(0,0,0,.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M13 10l12 7-12 7z' fill='white'/%3E%3C/svg%3E") center/cover; }
+  .peca.previa::after, .peca.aberta::after, .peca.aberta .marca { display:none; }
+  .peca.aberta { cursor:auto; }
+
+  /* clientes */
+  .clientes { display:flex; flex-wrap:wrap; justify-content:center; gap:28px 36px; }
+  .clientes figure { text-align:center; font-size:15px; color:var(--apagado); }
+  .clientes img { display:block; width:140px; height:140px; border-radius:50%; margin:0 auto 12px; }
+
+  /* chamada final */
+  .cta { text-align:center; padding-bottom:72px; }
+  .cta h2 { margin-bottom:12px; }
+  .cta h2::after { display:none; }
+  .cta p { font-size:18px; color:var(--apagado); }
+
+  /* botoes de contato: so aparecem depois dos videos */
+  .redes { position:fixed; left:0; right:0; bottom:16px; display:flex; justify-content:center; gap:10px; z-index:2; opacity:0; visibility:hidden; transform:translateY(16px); transition:.3s; }
+  .redes.visivel { opacity:1; visibility:visible; transform:none; }
+  .redes a { display:flex; align-items:center; gap:8px; padding:12px 20px; border-radius:999px; background:var(--texto); color:var(--fundo); font-size:14px; text-decoration:none; box-shadow:0 8px 24px rgba(0,0,0,.6); }
+  .redes svg { width:24px; height:24px; }
+
+  /* fundo interativo */
+  .pontos { position:fixed; top:0; left:0; width:100%; height:100%; z-index:-1; pointer-events:none; }
+.clientes a { display:block; color:inherit; text-decoration:none; }
+  .clientes img { transition:transform .25s; }
+  .clientes a:hover img, .clientes a:focus-visible img { transform:scale(1.07); box-shadow:0 0 0 3px var(--destaque); }
+  .clientes a:hover { color:var(--texto); }
+</style>
+</head>
+<body>
+<canvas class="pontos" aria-hidden="true"></canvas>
+<main>
+  <header>
+    <img class="foto" src="capas/foto.jpg" alt="Marcos Vinicius">
+    <h1>Marcos Vinicius</h1>
+    <p>Editor de vídeos</p>
+  </header>
+
+  <section>
+    <h2>Vídeos verticais</h2>
+    <div class="grade" id="verticais">
+      <div class="peca"><span class="marca">Irmãos Katoosh</span><video playsinline preload="none" poster="capas/katoosh-1.jpg" src="videos/katoosh-1.mp4"></video></div>
+      <div class="peca"><span class="marca">Irmãos Katoosh</span><video playsinline preload="none" poster="capas/katoosh-2.jpg" src="videos/katoosh-2.mp4"></video></div>
+      <div class="peca"><span class="marca">Mikaele Scudeler</span><video playsinline preload="none" poster="capas/mikaele-1.jpg" src="videos/mikaele-1.mp4"></video></div>
+      <div class="peca"><span class="marca">Mikaele Scudeler</span><video playsinline preload="none" poster="capas/mikaele-2.jpg" src="videos/mikaele-2.mp4"></video></div>
+      <div class="peca"><span class="marca">Nadiegina</span><video playsinline preload="none" poster="capas/nadiegina-1.jpg" src="videos/nadiegina-1.mp4"></video></div>
+      <div class="peca"><span class="marca">Nadiegina</span><video playsinline preload="none" poster="capas/nadiegina-2.jpg" src="videos/nadiegina-2.mp4"></video></div>
+      <div class="peca"><span class="marca">Chapada Auto Peças</span><video playsinline preload="none" poster="capas/motion-chapada.jpg" src="videos/motion-chapada.mp4"></video></div>
+      <div class="peca"><span class="marca">RPX Engenharia</span><video playsinline preload="none" poster="capas/rpx-microfibra.jpg" src="videos/rpx-microfibra.mp4"></video></div>
+      <div class="peca"><span class="marca">RPX Engenharia</span><video playsinline preload="none" poster="capas/rpx-depoimento.jpg" src="videos/rpx-depoimento.mp4"></video></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Vídeos horizontais</h2>
+      <div class="peca"><video class="longo" playsinline preload="none" poster="capas/poker.jpg" src="videos/poker.mp4"></video></div>
+  </section>
+
+  <section>
+    <h2>Meus clientes</h2>
+    <div class="clientes">
+      <figure><a href="https://www.instagram.com/jumendes.of/" target="_blank" rel="noopener"><img src="capas/cliente-jumendes.jpg" alt="">Ju Mendes</a></figure>
+      <figure><a href="https://www.instagram.com/marcelobonfim/" target="_blank" rel="noopener"><img src="capas/cliente-marcelo.jpg" alt="">Marcelo Bonfim</a></figure>
+      <figure><a href="https://www.instagram.com/martins.veiculos_/" target="_blank" rel="noopener"><img src="capas/cliente-martins.jpg" alt="">Martins Veículos</a></figure>
+    </div>
+  </section>
+
+  <section class="cta">
+    <h2>Gostou do que viu? Me chama.</h2>
+    <p>É só clicar nos botões abaixo.</p>
+  </section>
+</main>
+<nav class="redes">
+  <a href="https://wa.me/5577988665168?text=Oi%2C%20Marcos%21%20Vi%20seu%20portf%C3%B3lio%20e%20quero%20saber%20mais%20sobre%20edi%C3%A7%C3%A3o%20de%20v%C3%ADdeo." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#25D366" d="M12 0a12 12 0 0 0-10.3 18.1L0 24l6.1-1.6A12 12 0 1 0 12 0z"/><path fill="none" stroke="#fff" stroke-width="1.6" d="M12 3.6a8.4 8.4 0 0 0-7.1 12.9L4 20l3.6-1A8.4 8.4 0 1 0 12 3.6z"/><path fill="#fff" transform="translate(6.6 6.6) scale(.46)" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>WhatsApp</a>
+  <a href="https://instagram.com/vinieu" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".35" stop-color="#fa7e1e"/><stop offset=".6" stop-color="#d62976"/><stop offset=".8" stop-color="#962fbf"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect width="24" height="24" rx="6.5" fill="url(#ig)"/><g fill="none" stroke="#fff" stroke-width="1.8"><rect x="4.5" y="4.5" width="15" height="15" rx="4.5"/><circle cx="12" cy="12" r="3.6"/></g><circle cx="16.4" cy="7.6" r="1.15" fill="#fff"/></svg>Instagram</a>
+</nav>
+<script>
+  const videos = [...document.querySelectorAll('.peca video')];
+  const temMouse = matchMedia('(hover: hover)').matches;
+  const aberta = v => v.parentElement.classList.contains('aberta');
+  const fechaPrevia = v => {
+    if (aberta(v) || !v.parentElement.classList.contains('previa')) return;
+    v.pause(); v.load(); v.parentElement.classList.remove('previa');
+  };
+  const previa = v => {
+    if (aberta(v) || !v.paused) return;
+    v.muted = true; v.loop = true;
+    v.play().then(() => v.parentElement.classList.add('previa')).catch(() => {});
+  };
+
+  videos.forEach(v => {
+    const peca = v.parentElement;
+    // mouse em cima: previa sem som
+    peca.addEventListener('mouseenter', () => { if (temMouse) previa(v); });
+    peca.addEventListener('mouseleave', () => { if (temMouse) fechaPrevia(v); });
+    // clique: assiste do comeco, com som
+    peca.addEventListener('click', () => {
+      if (aberta(v)) return;
+      peca.classList.remove('previa');
+      peca.classList.add('aberta');
+      v.loop = false; v.muted = false; v.controls = true; v.currentTime = 0;
+      v.play();
+    });
+    // comecou um com som: os outros param
+    const paraOutros = () => { if (!v.muted) videos.forEach(o => { if (o !== v) o.pause(); }); };
+    v.addEventListener('play', paraOutros);
+    v.addEventListener('volumechange', () => { if (!v.paused) paraOutros(); });
+  });
+
+  // saiu da tela: para
+  const saiu = new IntersectionObserver(es => es.forEach(e => {
+    const v = e.target;
+    if (e.intersectionRatio < 0.35 && aberta(v) && document.fullscreenElement !== v) v.pause();
+  }), { threshold:[0, 0.35] });
+  videos.forEach(v => saiu.observe(v));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) videos.forEach(v => v.pause()); });
+
+  // celular: previa sozinha conforme rola (no maximo 2, so os 8 primeiros segundos)
+  if (!temMouse && !(navigator.connection && navigator.connection.saveData)) {
+    const visiveis = new Set();
+    const olho = new IntersectionObserver(es => {
+      es.forEach(e => e.intersectionRatio >= 0.75 ? visiveis.add(e.target) : visiveis.delete(e.target));
+      const somLigado = videos.some(v => !v.paused && !v.muted);
+      const tocar = somLigado ? [] : videos.filter(v => visiveis.has(v) && !aberta(v)).slice(0, 2);
+      videos.forEach(v => tocar.includes(v) ? previa(v) : fechaPrevia(v));
+    }, { threshold:[0, 0.75] });
+    videos.forEach(v => {
+      olho.observe(v);
+      v.addEventListener('timeupdate', () => { if (v.muted && !aberta(v) && v.currentTime > 8) v.currentTime = 0; });
+    });
+  }
+
+  // WhatsApp e Instagram aparecem depois que a pessoa passa pelos videos
+  const redes = document.querySelector('.redes');
+  const grade = document.getElementById('verticais');
+  const mostraRedes = () => redes.classList.toggle('visivel', grade.getBoundingClientRect().bottom < innerHeight);
+  addEventListener('scroll', mostraRedes, { passive:true });
+  addEventListener('resize', mostraRedes);
+  mostraRedes();
+
+  // fundo: malha de pontos que acende e se afasta do mouse (ou do dedo)
+  const tela = document.querySelector('.pontos'), c = tela.getContext('2d');
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const RAIO = 170, PASSO = 30;
+  let w, h, mx, my, x, y, mexeu = 0;
+  const mede = () => {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    w = innerWidth; h = innerHeight; tela.width = w * d; tela.height = h * d; c.setTransform(d, 0, 0, d, 0, 0);
+    if (x === undefined) { x = mx = w / 2; y = my = h * .3; }
+  };
+  const desenha = t => {
+    // parado ha um tempo: o foco passeia sozinho
+    if (!calmo && t - mexeu > 2500) { mx = w * (.5 + .38 * Math.sin(t / 3100)); my = h * (.5 + .34 * Math.cos(t / 4300)); }
+    x += (mx - x) * .12; y += (my - y) * .12;
+    c.clearRect(0, 0, w, h);
+    for (let i = PASSO / 2; i < w; i += PASSO) for (let j = PASSO / 2; j < h; j += PASSO) {
+      const dx = i - x, dy = j - y, dist = Math.hypot(dx, dy) || 1;
+      const f = Math.max(0, 1 - dist / RAIO);
+      c.fillStyle = f ? `rgba(255,${Math.round(242 - 152 * f)},${Math.round(240 - 209 * f)},${.14 + .8 * f})` : 'rgba(242,242,240,.14)';
+      c.beginPath();
+      c.arc(i + dx / dist * f * f * 22, j + dy / dist * f * f * 22, 1.2 + 2.2 * f, 0, 6.3);
+      c.fill();
+    }
+    if (!calmo) requestAnimationFrame(desenha);
+  };
+  const segue = e => { mx = e.clientX; my = e.clientY; mexeu = performance.now(); if (calmo) { x = mx; y = my; requestAnimationFrame(desenha); } };
+  addEventListener('pointermove', segue, { passive:true });
+  addEventListener('pointerdown', segue, { passive:true });
+  addEventListener('resize', () => { mede(); if (calmo) requestAnimationFrame(desenha); });
+  mede(); requestAnimationFrame(desenha);
+</script>
+</body>
+</html>
