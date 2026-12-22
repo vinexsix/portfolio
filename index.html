@@ -61,10 +61,18 @@
   .clientes a:hover img, .clientes a:focus-visible img { transform:scale(1.07); box-shadow:0 0 0 3px var(--destaque); }
   .clientes a:hover { color:var(--texto); }
   header p.sobre { max-width:44ch; margin:16px auto 0; font-size:16px; color:#b9b9b5; }
+  .idioma { position:absolute; top:14px; right:14px; z-index:3; display:flex; gap:8px; }
+  .idioma button { width:32px; height:32px; padding:0; border:2px solid transparent; border-radius:50%; background:none; cursor:pointer; opacity:.45; overflow:hidden; }
+  .idioma button.ativo { border-color:var(--texto); opacity:1; }
+  .idioma svg { display:block; width:100%; height:100%; border-radius:50%; }
 </style>
 </head>
 <body>
 <canvas class="pontos" aria-hidden="true"></canvas>
+<nav class="idioma" aria-label="Idioma / Language">
+  <button data-lang="pt" title="Português" aria-label="Português"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" fill="#009b3a"/><path d="M14 5l11 9-11 9-11-9z" fill="#fedf00"/><circle cx="14" cy="14" r="5" fill="#002776"/></svg></button>
+  <button data-lang="en" title="English" aria-label="English"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" fill="#fff"/><rect y="0" width="28" height="4" fill="#b22234"/><rect y="8" width="28" height="4" fill="#b22234"/><rect y="16" width="28" height="4" fill="#b22234"/><rect y="24" width="28" height="4" fill="#b22234"/><rect width="15" height="12" fill="#3c3b6e"/><g fill="#fff"><circle cx="4" cy="3.5" r="1"/><circle cx="8" cy="3.5" r="1"/><circle cx="12" cy="3.5" r="1"/><circle cx="6" cy="7" r="1"/><circle cx="10" cy="7" r="1"/></g></svg></button>
+</nav>
 <main>
   <header>
     <img class="foto" src="capas/foto.jpg" alt="Marcos Vinicius">
@@ -205,6 +213,35 @@
   addEventListener('pointerdown', segue, { passive:true });
   addEventListener('resize', () => { mede(); if (calmo) requestAnimationFrame(desenha); });
   mede(); requestAnimationFrame(desenha);
+</script>
+<script>
+  // portugues / ingles (o link com ?lang=en ja abre em ingles)
+  const zap = 'https://wa.me/5577988665168?text=';
+  const en = {
+    'header p:not(.sobre)': 'Video Editor',
+    'header p.sobre': "I was born in Vitória da Conquista, Brazil, I'm 25 and I've been editing for 3 years. I now live in São José dos Campos (SP), looking for new projects and to connect with people who need excellent work.",
+    'section:nth-of-type(1) h2': 'Vertical videos',
+    'section:nth-of-type(2) h2': 'Horizontal videos',
+    'section:nth-of-type(3) h2': 'My clients',
+    '.cta h2': 'Like what you saw? Get in touch.',
+    '.cta p': 'Just tap the buttons below.'
+  };
+  const pt = {};
+  Object.keys(en).forEach(s => pt[s] = document.querySelector(s).textContent);
+  const linkZap = document.querySelector('.redes a[href^="https://wa.me"]');
+  const hrefPt = linkZap.href;
+  const botoes = [...document.querySelectorAll('.idioma button')];
+  const usa = lang => {
+    const textos = lang === 'en' ? en : pt;
+    Object.entries(textos).forEach(([s, v]) => document.querySelector(s).textContent = v);
+    linkZap.href = lang === 'en' ? zap + encodeURIComponent("Hi Marcos! I saw your portfolio and I'd like to know more about your video editing.") : hrefPt;
+    document.documentElement.lang = lang === 'en' ? 'en' : 'pt-BR';
+    document.title = 'Marcos Vinicius — ' + (lang === 'en' ? 'Video Editor' : 'Editor de vídeos');
+    botoes.forEach(b => { b.classList.toggle('ativo', b.dataset.lang === lang); b.setAttribute('aria-pressed', b.dataset.lang === lang); });
+  };
+  botoes.forEach(b => b.onclick = () => { usa(b.dataset.lang); try { localStorage.setItem('lang', b.dataset.lang); } catch (e) {} });
+  let salvo; try { salvo = localStorage.getItem('lang'); } catch (e) {}
+  usa(new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : salvo === 'en' && !location.search.includes('lang=pt') ? 'en' : 'pt');
 </script>
 </body>
 </html>
